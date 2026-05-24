@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JobTracker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════════════ -->
+<div id="login-screen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h10M7 12h6"/>
+      </svg>
+    </div>
+    <h1 class="login-title">JobTracker</h1>
+    <p class="login-sub">Sign in to manage your applications</p>
+
+    <div id="login-error" class="login-error" style="display:none"></div>
+
+    <form id="login-form" novalidate>
+      <div class="form-group">
+        <label for="l-username">Username</label>
+        <input type="text" id="l-username" placeholder="Enter username" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label for="l-password">Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="l-password" placeholder="Enter password" autocomplete="current-password" />
+          <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password">
+            <svg id="pw-eye" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="login-btn">Sign In</button>
+    </form>
+
+    <p class="login-hint">No account? <button class="link-btn" id="show-register-btn">Create one</button></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     REGISTER SCREEN
+══════════════════════════════════════════════ -->
+<div id="register-screen" class="login-screen" style="display:none">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h10M7 12h6"/>
+      </svg>
+    </div>
+    <h1 class="login-title">Create Account</h1>
+    <p class="login-sub">Set up your JobTracker account</p>
+
+    <div id="reg-error" class="login-error" style="display:none"></div>
+
+    <form id="register-form" novalidate>
+      <div class="form-group">
+        <label for="r-username">Username</label>
+        <input type="text" id="r-username" placeholder="Choose a username" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label for="r-password">Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="r-password" placeholder="Choose a password" autocomplete="new-password" />
+          <button type="button" class="pw-toggle" id="pw-toggle-reg" aria-label="Show password">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="r-confirm">Confirm Password</label>
+        <input type="password" id="r-confirm" placeholder="Repeat password" autocomplete="new-password" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+    </form>
+
+    <p class="login-hint">Already have an account? <button class="link-btn" id="show-login-btn">Sign in</button></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     APP SHELL (hidden until logged in)
+══════════════════════════════════════════════ -->
+<div id="app-shell" style="display:none">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h10M7 12h6"/>
+        </svg>
+        <span>JobTracker</span>
+      </div>
+      <div class="header-right">
+        <span class="user-chip" id="user-chip"></span>
+        <button class="btn btn-ghost btn-sm" id="logout-btn">Sign out</button>
+        <button class="btn btn-primary btn-sm" id="open-modal-btn">+ Add Application</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ── Hero Dashboard ── -->
+    <section class="hero">
+      <div class="hero-greeting">
+        <h2 id="hero-greeting-text">Good morning</h2>
+        <p id="hero-sub">Here's your job search at a glance.</p>
+      </div>
+      <div class="hero-kpis" id="hero-kpis"></div>
+      <div class="hero-progress-wrap">
+        <div class="hero-progress-label">
+          <span>Pipeline health</span>
+          <span id="hero-progress-pct"></span>
+        </div>
+        <div class="hero-progress-bar">
+          <div class="hero-progress-fill" id="hero-progress-fill"></div>
+        </div>
+        <div class="hero-funnel" id="hero-funnel"></div>
+      </div>
+    </section>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" id="search-input" placeholder="Search company or job title…" class="search-input" />
+      </div>
+      <div class="filter-group">
+        <select id="filter-status" class="filter-select">
+          <option value="">All Statuses</option>
+          <option value="Applied">Applied</option>
+          <option value="Under Review">Under Review</option>
+          <option value="Phone Screen">Phone Screen</option>
+          <option value="Interview">Interview</option>
+          <option value="Technical Assessment">Technical Assessment</option>
+          <option value="Final Round">Final Round</option>
+          <option value="Offer Received">Offer Received</option>
+          <option value="Accepted">Accepted</option>
+          <option value="Rejected">Rejected</option>
+          <option value="Withdrawn">Withdrawn</option>
+        </select>
+        <select id="filter-type" class="filter-select">
+          <option value="">All Apply Types</option>
+          <option value="LinkedIn">LinkedIn</option>
+          <option value="Company Website">Company Website</option>
+          <option value="Referral">Referral</option>
+          <option value="Indeed">Indeed</option>
+          <option value="Glassdoor">Glassdoor</option>
+          <option value="Recruiter">Recruiter</option>
+          <option value="Other">Other</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" id="clear-filters-btn">Clear</button>
+      </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stats-row" id="stats-row"></div>
+
+    <!-- Applications List -->
+    <div class="table-wrap">
+      <div class="table-header-row">
+        <span id="results-count" class="results-count"></span>
+        <div class="sort-controls">
+          <label class="sort-label">Sort:</label>
+          <select id="sort-select" class="filter-select">
+            <option value="date-desc">Newest</option>
+            <option value="date-asc">Oldest</option>
+            <option value="company">Company A–Z</option>
+            <option value="status">Status</option>
+          </select>
+        </div>
+      </div>
+      <div id="applications-container"></div>
+      <div id="empty-state" class="empty-state" style="display:none;">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#c0c7d6" stroke-width="1.5">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+        <p>No applications yet.<br/>Click <strong>+ Add Application</strong> to get started.</p>
+      </div>
+    </div>
+  </main>
+</div><!-- /app-shell -->
+
+<!-- ══════════════════════════════════════════════
+     ADD / EDIT MODAL
+══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">New Application</h2>
+      <button class="modal-close" id="modal-close-btn">&times;</button>
+    </div>
+    <form id="app-form" novalidate>
+      <input type="hidden" id="form-id" />
+
+      <!-- Step indicator -->
+      <div class="form-steps">
+        <div class="form-step active" data-step="1"><span>1</span> Job Info</div>
+        <div class="form-step-divider"></div>
+        <div class="form-step" data-step="2"><span>2</span> Documents</div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="form-page-1" class="form-page">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="f-company">Company <span class="req">*</span></label>
+            <input type="text" id="f-company" placeholder="e.g. Google" required />
+          </div>
+          <div class="form-group">
+            <label for="f-title">Job Title <span class="req">*</span></label>
+            <input type="text" id="f-title" placeholder="e.g. Senior Engineer" required />
+          </div>
+          <div class="form-group">
+            <label for="f-date">Applied Date <span class="req">*</span></label>
+            <input type="date" id="f-date" required />
+          </div>
+          <div class="form-group">
+            <label for="f-type">Apply Type <span class="req">*</span></label>
+            <select id="f-type" required>
+              <option value="">Select…</option>
+              <option value="LinkedIn">LinkedIn</option>
+              <option value="Company Website">Company Website</option>
+              <option value="Referral">Referral</option>
+              <option value="Indeed">Indeed</option>
+              <option value="Glassdoor">Glassdoor</option>
+              <option value="Recruiter">Recruiter</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="f-status">Status <span class="req">*</span></label>
+            <select id="f-status" required>
+              <option value="">Select…</option>
+              <option value="Applied">Applied</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Phone Screen">Phone Screen</option>
+              <option value="Interview">Interview</option>
+              <option value="Technical Assessment">Technical Assessment</option>
+              <option value="Final Round">Final Round</option>
+              <option value="Offer Received">Offer Received</option>
+              <option value="Accepted">Accepted</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Withdrawn">Withdrawn</option>
+            </select>
+          </div>
+          <div class="form-group form-group--full">
+            <label for="f-summary">JD Summary</label>
+            <textarea id="f-summary" rows="3" placeholder="Paste a brief summary of the job description…"></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="cancel-btn">Cancel</button>
+          <button type="button" class="btn btn-primary" id="next-step-btn">Next: Documents →</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="form-page-2" class="form-page" style="display:none">
+        <div class="form-docs-section">
+          <p class="form-docs-hint">Attach the documents you used for this application. <strong>Optional</strong> — you can skip this step.</p>
+
+          <!-- CV upload -->
+          <div class="form-doc-row" id="form-cv-row">
+            <div class="form-doc-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              CV / Resume
+            </div>
+            <div class="form-doc-control" id="form-cv-control">
+              <label class="doc-upload-label" for="f-cv-input">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Choose PDF
+              </label>
+              <input type="file" id="f-cv-input" accept="application/pdf" class="doc-file-input" />
+              <span id="f-cv-name" class="form-doc-name"></span>
+            </div>
+          </div>
+
+          <!-- Cover Letter upload -->
+          <div class="form-doc-row" id="form-cover-row">
+            <div class="form-doc-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              Cover Letter
+            </div>
+            <div class="form-doc-control" id="form-cover-control">
+              <label class="doc-upload-label" for="f-cover-input">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Choose PDF
+              </label>
+              <input type="file" id="f-cover-input" accept="application/pdf" class="doc-file-input" />
+              <span id="f-cover-name" class="form-doc-name"></span>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="prev-step-btn">← Back</button>
+          <button type="submit" class="btn btn-primary" id="submit-btn">Save Application</button>
+        </div>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     DETAIL DRAWER
+══════════════════════════════════════════════ -->
+<div class="drawer-overlay" id="drawer-overlay">
+  <div class="drawer">
+    <div class="drawer-header">
+      <div>
+        <p class="drawer-company" id="d-company"></p>
+        <h2 class="drawer-title" id="d-title"></h2>
+      </div>
+      <button class="modal-close" id="drawer-close-btn">&times;</button>
+    </div>
+    <div class="drawer-body">
+
+      <div class="drawer-meta">
+        <div class="meta-item">
+          <span class="meta-label">Applied</span>
+          <span class="meta-value" id="d-date"></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Via</span>
+          <span class="meta-value" id="d-type"></span>
+        </div>
+        <div class="meta-item" style="grid-column:1/-1">
+          <span class="meta-label">Current Status</span>
+          <span class="meta-value" id="d-status-badge"></span>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>JD Summary</h3>
+        <p id="d-summary" class="drawer-summary"></p>
+      </div>
+
+      <!-- Update Status -->
+      <div class="drawer-section">
+        <h3>Update Status</h3>
+        <div class="status-update-form">
+          <div class="form-group">
+            <label for="su-status">New Status</label>
+            <select id="su-status">
+              <option value="">Select…</option>
+              <option value="Applied">Applied</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Phone Screen">Phone Screen</option>
+              <option value="Interview">Interview</option>
+              <option value="Technical Assessment">Technical Assessment</option>
+              <option value="Final Round">Final Round</option>
+              <option value="Offer Received">Offer Received</option>
+              <option value="Accepted">Accepted</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Withdrawn">Withdrawn</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="su-date">Date</label>
+            <input type="date" id="su-date" />
+          </div>
+          <div class="form-group su-note-wrap">
+            <label for="su-note">Note <span class="opt-label">(optional)</span></label>
+            <input type="text" id="su-note" placeholder="e.g. Technical interview scheduled" />
+          </div>
+          <button class="btn btn-primary" id="su-save-btn" style="align-self:flex-end">Save Update</button>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="drawer-section">
+        <h3>Status Timeline</h3>
+        <div id="d-timeline" class="timeline"></div>
+      </div>
+
+      <!-- Documents (view-only) -->
+      <div class="drawer-section">
+        <h3>Documents</h3>
+        <div id="d-docs" class="doc-slots"></div>
+      </div>
+
+      <div class="drawer-actions">
+        <button class="btn btn-secondary" id="drawer-edit-btn">Edit Details</button>
+        <button class="btn btn-danger" id="drawer-delete-btn">Delete</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     DELETE CONFIRM
+══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="confirm-overlay">
+  <div class="modal modal--sm">
+    <div class="modal-header">
+      <h2>Delete Application?</h2>
+      <button class="modal-close" id="confirm-close-btn">&times;</button>
+    </div>
+    <p style="padding:.25rem 1.5rem 1rem; color:#64748b; font-size:.9rem;">This cannot be undone. Documents will also be removed.</p>
+    <div class="form-actions">
+      <button class="btn btn-ghost" id="confirm-cancel-btn">Cancel</button>
+      <button class="btn btn-danger" id="confirm-delete-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
